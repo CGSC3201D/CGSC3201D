@@ -1005,7 +1005,7 @@ const menuLoop = {
     menuTrial,
     makeSubtask("Attentional Blink", buildAttentionalBlinkTimeline()),
     makeSubtask("immit1", buildAttentionalBlinkTimeline()),
-    makeSubtask("Ready", readyScreen)
+    makeSubtask("READY", readyScreen)
   ],
 
   loop_function: function(){
