@@ -935,7 +935,7 @@ jsPsych.data.addProperties({
 // START EXPERIMENT
 // =====================================================
 
-const taskNames = ["Attentional Blink", "immit1", "Ready"];
+const taskNames = ["Attentional Blink", "immit1", "READY"];
 
 const completedTasks = [];
 
@@ -1005,7 +1005,7 @@ const menuLoop = {
     menuTrial,
     makeSubtask("Attentional Blink", buildAttentionalBlinkTimeline()),
     makeSubtask("immit1", buildAttentionalBlinkTimeline()),
-    makeSubtask("READY", readyScreen)
+    makeSubtask("Ready", readyScreen)
   ],
 
   loop_function: function(){
