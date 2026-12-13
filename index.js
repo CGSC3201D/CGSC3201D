@@ -60,7 +60,7 @@ const testRepetitions = 12;
 // TIMELINE
 // =====================================================
 
-const attentionalBlinkTimeline = [];
+let currentTask = null;
 
 // =====================================================
 // FULLSCREEN
@@ -80,9 +80,11 @@ const enterFullscreen = {
 
 };
 
-attentionalBlinkTimeline.push(
-  enterFullscreen
-);
+// Builds a fresh copy of the attentional blink task (used for both
+// "Attentional Blink" and "immit1")
+function buildAttentionalBlinkTimeline(){
+
+const attentionalBlinkTimeline = [];
 
 // =====================================================
 // INSTRUCTIONS
@@ -567,6 +569,8 @@ function calculatePracticeAccuracy(){
   const responseTrials =
     jsPsych.data.get().filter({
 
+      task: currentTask,
+
       phase: "practice",
 
       trialType:
@@ -760,6 +764,8 @@ const attentionalBlinkSummary = {
     const testResponses =
       jsPsych.data.get().filter({
 
+        task: currentTask,
+
         phase: "test",
 
         trialType: "target_response"
@@ -899,6 +905,10 @@ attentionalBlinkTimeline.push(
 // EXIT FULLSCREEN
 // =====================================================
 
+return attentionalBlinkTimeline;
+
+}
+
 const exitFullscreen = {
 
   type: jsPsychFullscreen,
@@ -906,10 +916,6 @@ const exitFullscreen = {
   fullscreen_mode: false
 
 };
-
-attentionalBlinkTimeline.push(
-  exitFullscreen
-);
 
 // =====================================================
 // OPTIONAL DATA QUALITY VARIABLES
@@ -929,6 +935,87 @@ jsPsych.data.addProperties({
 // START EXPERIMENT
 // =====================================================
 
-jsPsych.run(
-  attentionalBlinkTimeline
-);
+const taskNames = ["Attentional Blink", "immit1", "Ready"];
+
+const completedTasks = [];
+
+let selectedTask = null;
+
+const menuTrial = {
+
+  type: jsPsychHtmlButtonResponse,
+
+  stimulus:
+    "<div class='instructions'><p>Select a task</p></div>",
+
+  choices: function(){
+    return taskNames
+      .filter(t => !completedTasks.includes(t))
+      .concat(["Finish"]);
+  },
+
+  data: { trialType: "menu" },
+
+  on_finish: function(data){
+    const options = taskNames
+      .filter(t => !completedTasks.includes(t))
+      .concat(["Finish"]);
+    selectedTask = options[data.response];
+    data.selectedTask = selectedTask;
+  }
+
+};
+
+function makeSubtask(name, content){
+
+  return {
+
+    timeline: content,
+
+    data: { task: name },
+
+    conditional_function: function(){
+      return selectedTask === name;
+    },
+
+    on_timeline_start: function(){
+      currentTask = name;
+    },
+
+    on_timeline_finish: function(){
+      completedTasks.push(name);
+    }
+
+  };
+
+}
+
+const readyScreen = [{
+
+  type: jsPsychHtmlKeyboardResponse,
+
+  stimulus: "<div class='instructions'><h2>Ready!!!</h2>" +
+    "<p>Press any key to return to the menu.</p></div>"
+
+}];
+
+const menuLoop = {
+
+  timeline: [
+    menuTrial,
+    makeSubtask("Attentional Blink", buildAttentionalBlinkTimeline()),
+    makeSubtask("immit1", buildAttentionalBlinkTimeline()),
+    makeSubtask("Ready", readyScreen)
+  ],
+
+  loop_function: function(){
+    return selectedTask !== "Finish";
+  }
+
+};
+
+jsPsych.run([
+  enterFullscreen,
+  menuLoop,
+  exitFullscreen
+]);
