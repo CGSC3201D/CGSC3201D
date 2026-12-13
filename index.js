@@ -935,7 +935,7 @@ jsPsych.data.addProperties({
 // START EXPERIMENT
 // =====================================================
 
-const taskNames = ["Attentional Blink", "immit1", "READY"];
+const taskNames = ["Attentional Blink", "immit1", "Ready"];
 
 const completedTasks = [];
 
@@ -994,7 +994,7 @@ const readyScreen = [{
 
   type: jsPsychHtmlKeyboardResponse,
 
-  stimulus: "<div class='instructions'><h2>Ready!!!</h2>" +
+  stimulus: "<div class='instructions'><h2>Ready!!</h2>" +
     "<p>Press any key to return to the menu.</p></div>"
 
 }];
