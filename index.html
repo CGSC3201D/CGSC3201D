@@ -95,18 +95,8 @@
         }
       };
 
-      const practiceFeedback = {
-        type: jsPsychHtmlButtonResponse,
-        stimulus: () => {
-          const lastTrial = jsPsych.data.get().filter({ trial_type: "response" }).last(1).values()[0];
-          return `<p class="feedback">${lastTrial.correct ? "Correct" : "Incorrect"}</p>`;
-        },
-        choices: ["Continue"],
-        data: { trial_type: "feedback" }
-      };
-
       const practiceTrials = {
-        timeline: [responseTrial, practiceFeedback],
+        timeline: [responseTrial],
         timeline_variables: makeTrials(4, "practice"),
         randomize_order: true
       };
