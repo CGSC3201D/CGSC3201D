@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Odd/Even Decision Task</title>
+    <link rel="stylesheet" href="https://unpkg.com/jspsych@8.2.1/css/jspsych.css">
+    <script src="https://unpkg.com/jspsych@8.2.1"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.1.0"></script>
+    <style>
+      body {
+        background: #f7f8fa;
+        color: #20242a;
+        font-family: system-ui, sans-serif;
+      }
+
+      .task-instructions {
+        max-width: 38rem;
+        line-height: 1.6;
+        text-align: left;
+      }
+
+      .number-stimulus {
+        font-size: 5rem;
+        font-weight: 600;
+      }
+
+      .feedback {
+        font-size: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const jsPsych = initJsPsych({
+        on_finish: () => jsPsych.data.get().localSave("csv", "odd-even-task-data")
+      });
+
+      const keyForParity = {
+        Odd: "f",
+        Even: "j"
+      };
+
+      function makeTrials(count, phase) {
+        return Array.from({ length: count }, () => {
+          const number = jsPsych.randomization.sampleWithoutReplacement(
+            [1, 2, 3, 4, 6, 7, 8, 9],
+            1
+          )[0];
+          const parity = number % 2 === 0 ? "Even" : "Odd";
+
+          return {
+            stimulus: `<div class="number-stimulus">${number}</div>`,
+            number,
+            parity,
+            phase,
+            correct_response: keyForParity[parity]
+          };
+        });
+      }
+
+      const instructions = {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: `
+          <div class="task-instructions">
+            <h1>Odd/Even Decision Task</h1>
+            <p>Decide whether each number is odd or even as quickly and accurately as you can.</p>
+            <p>Press <strong>F</strong> for odd and <strong>J</strong> for even.</p>
+            <p>First you will complete 4 practice trials, then 24 test trials.</p>
+            <p>Press the space bar to begin.</p>
+          </div>`,
+        choices: [" "]
+      };
+
+      const fixation = {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: "<div class='number-stimulus'>+</div>",
+        choices: "NO_KEYS",
+        trial_duration: 500,
+        data: { trial_type: "fixation" }
+      };
+
+      const responseTrial = {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: jsPsych.timelineVariable("stimulus"),
+        choices: ["f", "j"],
+        trial_duration: 2500,
+        data: {
+          trial_type: "response",
+          phase: jsPsych.timelineVariable("phase"),
+          number: jsPsych.timelineVariable("number"),
+          parity: jsPsych.timelineVariable("parity"),
+          correct_response: jsPsych.timelineVariable("correct_response")
+        },
+        on_finish: (data) => {
+          data.correct = data.response === data.correct_response;
+        }
+      };
+
+      const practiceFeedback = {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: () => {
+          const lastTrial = jsPsych.data.get().filter({ trial_type: "response" }).last(1).values()[0];
+          return `<p class="feedback">${lastTrial.correct ? "Correct" : "Incorrect"}</p>`;
+        },
+        choices: "NO_KEYS",
+        trial_duration: 700,
+        data: { trial_type: "feedback" }
+      };
+
+      const practiceTrials = {
+        timeline: [fixation, responseTrial, practiceFeedback],
+        timeline_variables: makeTrials(4, "practice"),
+        randomize_order: true
+      };
+
+      const testTrials = {
+        timeline: [fixation, responseTrial],
+        timeline_variables: makeTrials(24, "test"),
+        randomize_order: true
+      };
+
+      const results = {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: () => {
+          const testData = jsPsych.data.get().filter({ trial_type: "response", phase: "test" });
+          const trials = testData.values();
+          const correctCount = trials.filter((trial) => trial.correct).length;
+          const accuracy = Math.round((correctCount / trials.length) * 100);
+          const validResponses = trials.filter((trial) => trial.correct !== undefined && trial.rt !== null);
+          const meanRt = validResponses.length
+            ? Math.round(validResponses.reduce((total, trial) => total + trial.rt, 0) / validResponses.length)
+            : null;
+
+          return `
+            <div class="task-instructions">
+              <h1>Task complete</h1>
+              <p>Test accuracy: <strong>${accuracy}%</strong> (${correctCount} of ${trials.length} correct)</p>
+              <p>Mean response time: <strong>${meanRt === null ? "No responses" : `${meanRt} ms`}</strong></p>
+              <p>Your trial data will be downloaded as a CSV file.</p>
+              <p>Press the space bar to finish.</p>
+            </div>`;
+        },
+        choices: [" "]
+      };
+
+      jsPsych.run([instructions, practiceTrials, testTrials, results]);
+    </script>
+  </body>
+</html>
