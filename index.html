@@ -106,8 +106,8 @@
         stimulus: jsPsych.timelineVariable("stimulus"),
         choices: ["Odd", "Even"],
         data: {
-          trial_type: "response",
-          phase: jsPsych.timelineVariable("phase"),
+          trial_kind: "response",
+          task_phase: jsPsych.timelineVariable("phase"),
           number: jsPsych.timelineVariable("number"),
           parity: jsPsych.timelineVariable("parity"),
           correct_response: jsPsych.timelineVariable("correct_response")
@@ -143,11 +143,18 @@
       const results = {
         type: jsPsychHtmlButtonResponse,
         stimulus: () => {
-          const testData = jsPsych.data.get().filter({ trial_type: "response", phase: "test" });
+          const testData = jsPsych.data.get().filter({
+            trial_kind: "response",
+            task_phase: "test"
+          });
           const trials = testData.values();
           const correctCount = trials.filter((trial) => trial.correct).length;
-          const accuracy = Math.round((correctCount / trials.length) * 100);
-          const validResponses = trials.filter((trial) => trial.correct !== undefined && trial.rt !== null);
+          const accuracy = trials.length
+            ? Math.round((correctCount / trials.length) * 100)
+            : null;
+          const validResponses = trials.filter(
+            (trial) => trial.correct !== undefined && trial.rt !== null
+          );
           const meanRt = validResponses.length
             ? Math.round(validResponses.reduce((total, trial) => total + trial.rt, 0) / validResponses.length)
             : null;
@@ -155,8 +162,10 @@
           return `
             <div class="task-instructions">
               <h1>Task complete</h1>
-              <p>Test accuracy: <strong>${accuracy}%</strong> (${correctCount} of ${trials.length} correct)</p>
-              <p>Mean response time: <strong>${meanRt === null ? "No responses" : `${meanRt} ms`}</strong></p>
+              ${trials.length
+                ? `<p>Test accuracy: <strong>${accuracy}%</strong> (${correctCount} of ${trials.length} correct)</p>
+                   <p>Mean response time: <strong>${meanRt === null ? "No responses" : `${meanRt} ms`}</strong></p>`
+                : "<p>No test response data was recorded, so accuracy and response time could not be calculated.</p>"}
               <p>Your trial data will be downloaded as a CSV file.</p>
             </div>`;
         },
