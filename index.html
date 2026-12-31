@@ -6,7 +6,7 @@
     <title>Odd/Even Decision Task</title>
     <link rel="stylesheet" href="https://unpkg.com/jspsych@8.2.1/css/jspsych.css">
     <script src="https://unpkg.com/jspsych@8.2.1"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.1.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-button-response@2.1.0"></script>
     <style>
       body {
         background: #f7f8fa;
@@ -28,6 +28,14 @@
       .feedback {
         font-size: 1.5rem;
       }
+
+      .jspsych-btn {
+        min-height: 3.5rem;
+        min-width: 8rem;
+        margin: 0.5rem;
+        font-size: 1.25rem;
+        touch-action: manipulation;
+      }
     </style>
   </head>
   <body>
@@ -36,9 +44,9 @@
         on_finish: () => jsPsych.data.get().localSave("csv", "odd-even-task-data")
       });
 
-      const keyForParity = {
-        Odd: "f",
-        Even: "j"
+      const buttonForParity = {
+        Odd: 0,
+        Even: 1
       };
 
       function makeTrials(count, phase) {
@@ -54,36 +62,35 @@
             number,
             parity,
             phase,
-            correct_response: keyForParity[parity]
+            correct_response: buttonForParity[parity]
           };
         });
       }
 
       const instructions = {
-        type: jsPsychHtmlKeyboardResponse,
+        type: jsPsychHtmlButtonResponse,
         stimulus: `
           <div class="task-instructions">
             <h1>Odd/Even Decision Task</h1>
             <p>Decide whether each number is odd or even as quickly and accurately as you can.</p>
-            <p>Press <strong>F</strong> for odd and <strong>J</strong> for even.</p>
+            <p>Tap the <strong>Odd</strong> or <strong>Even</strong> button for each number.</p>
             <p>First you will complete 4 practice trials, then 24 test trials.</p>
-            <p>Press the space bar to begin.</p>
           </div>`,
-        choices: [" "]
+        choices: ["Start"]
       };
 
       const fixation = {
-        type: jsPsychHtmlKeyboardResponse,
+        type: jsPsychHtmlButtonResponse,
         stimulus: "<div class='number-stimulus'>+</div>",
-        choices: "NO_KEYS",
+        choices: [],
         trial_duration: 500,
         data: { trial_type: "fixation" }
       };
 
       const responseTrial = {
-        type: jsPsychHtmlKeyboardResponse,
+        type: jsPsychHtmlButtonResponse,
         stimulus: jsPsych.timelineVariable("stimulus"),
-        choices: ["f", "j"],
+        choices: ["Odd", "Even"],
         trial_duration: 2500,
         data: {
           trial_type: "response",
@@ -98,12 +105,12 @@
       };
 
       const practiceFeedback = {
-        type: jsPsychHtmlKeyboardResponse,
+        type: jsPsychHtmlButtonResponse,
         stimulus: () => {
           const lastTrial = jsPsych.data.get().filter({ trial_type: "response" }).last(1).values()[0];
           return `<p class="feedback">${lastTrial.correct ? "Correct" : "Incorrect"}</p>`;
         },
-        choices: "NO_KEYS",
+        choices: [],
         trial_duration: 700,
         data: { trial_type: "feedback" }
       };
@@ -121,7 +128,7 @@
       };
 
       const results = {
-        type: jsPsychHtmlKeyboardResponse,
+        type: jsPsychHtmlButtonResponse,
         stimulus: () => {
           const testData = jsPsych.data.get().filter({ trial_type: "response", phase: "test" });
           const trials = testData.values();
@@ -138,10 +145,9 @@
               <p>Test accuracy: <strong>${accuracy}%</strong> (${correctCount} of ${trials.length} correct)</p>
               <p>Mean response time: <strong>${meanRt === null ? "No responses" : `${meanRt} ms`}</strong></p>
               <p>Your trial data will be downloaded as a CSV file.</p>
-              <p>Press the space bar to finish.</p>
             </div>`;
         },
-        choices: [" "]
+        choices: ["Finish"]
       };
 
       jsPsych.run([instructions, practiceTrials, testTrials, results]);
