@@ -79,14 +79,6 @@
         choices: ["Start"]
       };
 
-      const fixation = {
-        type: jsPsychHtmlButtonResponse,
-        stimulus: "<div class='number-stimulus'>+</div>",
-        choices: [],
-        trial_duration: 500,
-        data: { trial_type: "fixation" }
-      };
-
       const responseTrial = {
         type: jsPsychHtmlButtonResponse,
         stimulus: jsPsych.timelineVariable("stimulus"),
@@ -110,19 +102,18 @@
           const lastTrial = jsPsych.data.get().filter({ trial_type: "response" }).last(1).values()[0];
           return `<p class="feedback">${lastTrial.correct ? "Correct" : "Incorrect"}</p>`;
         },
-        choices: [],
-        trial_duration: 700,
+        choices: ["Continue"],
         data: { trial_type: "feedback" }
       };
 
       const practiceTrials = {
-        timeline: [fixation, responseTrial, practiceFeedback],
+        timeline: [responseTrial, practiceFeedback],
         timeline_variables: makeTrials(4, "practice"),
         randomize_order: true
       };
 
       const testTrials = {
-        timeline: [fixation, responseTrial],
+        timeline: [responseTrial],
         timeline_variables: makeTrials(24, "test"),
         randomize_order: true
       };
