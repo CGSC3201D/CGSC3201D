@@ -25,6 +25,27 @@
         font-weight: 600;
       }
 
+      .trial-phase {
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .trial-phase.practice {
+        background: #e8f1ff;
+        color: #174ea6;
+      }
+
+      .trial-phase.test {
+        background: #e7f5ec;
+        color: #176b36;
+      }
+
       .feedback {
         font-size: 1.5rem;
       }
@@ -56,9 +77,10 @@
             1
           )[0];
           const parity = number % 2 === 0 ? "Even" : "Odd";
+          const phaseLabel = phase === "practice" ? "Practice" : "Real task";
 
           return {
-            stimulus: `<div class="number-stimulus">${number}</div>`,
+            stimulus: `<div class="trial-phase ${phase}">${phaseLabel}</div><div class="number-stimulus">${number}</div>`,
             number,
             parity,
             phase,
@@ -107,6 +129,17 @@
         randomize_order: true
       };
 
+      const testStart = {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `
+          <div class="task-instructions">
+            <h1>Practice complete</h1>
+            <p>The practice section is over. The real task starts next.</p>
+            <p>You will complete 24 test trials. Keep tapping <strong>Odd</strong> or <strong>Even</strong> for each number.</p>
+          </div>`,
+        choices: ["Start real task"]
+      };
+
       const results = {
         type: jsPsychHtmlButtonResponse,
         stimulus: () => {
@@ -130,7 +163,7 @@
         choices: ["Finish"]
       };
 
-      jsPsych.run([instructions, practiceTrials, testTrials, results]);
+      jsPsych.run([instructions, practiceTrials, testStart, testTrials, results]);
     </script>
   </body>
 </html>
